@@ -15,8 +15,10 @@
 - Add `skip cr` or `skip review` to the PR title or body to disable code review in GitHub Actions
 - Cross-platform Support: Compatible with GitHub Runners across `macOS`, `Ubuntu`, and `Windows`.
 - Allows interactive pull request author (must be included within `$allowed-associations`) to model conversation by appending a message after mentioning `$watch-mention` in a pull request comment.
+
 > [!IMPORTANT]
 > Contents retrieved from a comment with `$watch-mention` has lower priority than `$sys-prompt`. Therefore, it might be overridden by `$sys-prompt` and ignored by model.
+
 - Automatically skip a review if the pull request conversation is locked.
 - **Trigger Code Review on Mention**: Automatically initiate code review when the `github-actions` bot is mentioned in a PR comment.
 
@@ -158,51 +160,29 @@ jobs:
 - Bot comments (users ending with `[bot]`) are ignored.
 - The triggering PR comment body is included as additional model input for that review run.
 - Comments on issues without an associated PR are ignored.
+
 > [!NOTE]
 > By default, only **COLLABORATORs, OWNER, MEMBERs can trigger the code review** by mentioning `$watch-mention`.
 > Other users without write access will be ignored.
 > You can change this by appending or removing roles in `$allowed-associations`. For example, if you want to enable contributors to trigger code reviews, set it as follows:
 > `allowed-associations: 'OWNER,MEMBER,COLLABORATOR,CONTRIBUTOR'`
 
-## Using Github Models as Your Model Provider
-
-_Github Models_ offers a generous free tier, and it is enough for basic code reviews. Here is how you can modify the workflow to utilize _Github Models_.
-
-```yaml
-permissions:
-  pull-requests: write
-  models: read   # Required for using Github Models
-
-jobs:
-  setup-deepseek-review:
-    timeout-minutes: 30
-    runs-on: ubuntu-latest
-    name: Code Review
-    steps:
-      - name: DeepSeek Code Review
-        uses: hustcer/deepseek-review@v1
-        with:
-          chat-token: ${{ secrets.GITHUB_TOKEN }}       # Originally CHAT_TOKEN
-          model: 'openai/gpt-5'
-          base-url: 'https://models.github.ai/inference'      # Github Models API Endpoint
-```
-
 ## Input Parameters
 
-| Name                 | Type   | Description                                                                                                                                                           |
-| -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| chat-token           | String | Required, DeepSeek API Token                                                                                                                                          |
-| model                | String | Optional, The model used for code review, defaults to `deepseek-v4-flash`                                                                                             |
-| base-url             | String | Optional, DeepSeek API Base URL, defaults to `https://api.deepseek.com`                                                                                               |
-| max-length           | Int    | Optional, Maximum length (Unicode width) of the content for review. If the content length exceeds this value, the review will be skipped. Default `0` means no limit. |
-| sys-prompt           | String | Optional, System prompt corresponding to `$sys_prompt` in the payload, default value see note below                                                                   |
-| user-prompt          | String | Optional, User prompt corresponding to `$user_prompt` in the payload, default value see note below                                                                    |
-| temperature          | Number | Optional, The temperature for the model to generate the response, between `0` and `2`. If not set, the temperature parameter is omitted and the provider's default is used                                    |
-| include-patterns     | String | Optional, Comma-separated file patterns to include in the code review. No default                                                                                     |
-| exclude-patterns     | String | Optional, Comma-separated file patterns to exclude from the code review. Defaults to `pnpm-lock.yaml,package-lock.json,*.lock`                                        |
-| github-token         | String | Optional, The `GITHUB_TOKEN` secret or personal access token to authenticate. Defaults to `${{ github.token }}`.                                                      |
-| watch-mention        | String | Optional, Trigger code review when this string is mentioned in a PR comment, e.g. `@github-actions`. Requires `issue_comment` event in the workflow.                  |
-| allowed-associations | String | Optional, Comma-separated `author_association` values allowed to trigger review via PR comment. Defaults to `OWNER,MEMBER,COLLABORATOR`.                              |
+| Name                 | Type   | Description                                                                                                                                                                |
+| -------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| chat-token           | String | Required, DeepSeek API Token                                                                                                                                               |
+| model                | String | Optional, The model used for code review, defaults to `deepseek-v4-flash`                                                                                                  |
+| base-url             | String | Optional, DeepSeek API Base URL, defaults to `https://api.deepseek.com`                                                                                                    |
+| max-length           | Int    | Optional, Maximum length (Unicode width) of the content for review. If the content length exceeds this value, the review will be skipped. Default `0` means no limit.      |
+| sys-prompt           | String | Optional, System prompt corresponding to `$sys_prompt` in the payload, default value see note below                                                                        |
+| user-prompt          | String | Optional, User prompt corresponding to `$user_prompt` in the payload, default value see note below                                                                         |
+| temperature          | Number | Optional, The temperature for the model to generate the response, between `0` and `2`. If not set, the temperature parameter is omitted and the provider's default is used |
+| include-patterns     | String | Optional, Comma-separated file patterns to include in the code review. No default                                                                                          |
+| exclude-patterns     | String | Optional, Comma-separated file patterns to exclude from the code review. Defaults to `pnpm-lock.yaml,package-lock.json,*.lock`                                             |
+| github-token         | String | Optional, The `GITHUB_TOKEN` secret or personal access token to authenticate. Defaults to `${{ github.token }}`.                                                           |
+| watch-mention        | String | Optional, Trigger code review when this string is mentioned in a PR comment, e.g. `@github-actions`. Requires `issue_comment` event in the workflow.                       |
+| allowed-associations | String | Optional, Comma-separated `author_association` values allowed to trigger review via PR comment. Defaults to `OWNER,MEMBER,COLLABORATOR`.                                   |
 
 **DeepSeek API Call Payload**:
 

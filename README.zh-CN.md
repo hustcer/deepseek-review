@@ -13,8 +13,10 @@
 - 在 PR 的标题或描述中添加 `skip cr` or `skip review` 可跳过 GitHub Actions 里的代码审查
 - 跨平台：支持 GitHub `macOS`, `Ubuntu` & `Windows` Runners
 - 支持通过在PR评论中提及`$watch-mention`实现互动性的PR作者（必须要归属于`$allowed-associations`）与模型之间的对话
+
 > [!IMPORTANT]
 > 从提及`$watch-mention`的评论中检索到的内容优先级低于`$sys-prompt`。因此，它可能会被`$sys-prompt`覆盖，并被模型忽略。
+
 - 如果拉取请求对话被锁定，则自动跳过审查。
 - **通过提及触发代码审查**：当 PR 评论中提及 `github-actions bot` 时，自动触发代码审查
 
@@ -156,34 +158,12 @@ jobs:
 - 机器人评论 （结尾含有`[bot]`的用户的评论）会被忽略。
 - 触发审核的 PR 评论正文会作为该次审核的额外模型输入。
 - 没有关联 PR 的议题上的评论将被忽略。
+
 > [!NOTE]
 > 默认配置中，只有**COLLABORATORs, OWNER, MEMBERs 能通过提及`$watch-mention`触发审查**。
 > 其他没有写权限的用户的评论会被忽略。
 > 您可以通过在 `$allowed-associations` 中添加或移除角色来更改此设置。例如，如果您想允许贡献者触发代码审查，请按如下方式设置工作流：
 > `allowed-associations: 'OWNER,MEMBER,COLLABORATOR,CONTRIBUTOR'`
-
-## 将 Github Models 作为你的审查模型
-
-_Github Models_ 提供了非常慷慨的免费额度，对于基本的代码审查已经足够。下面是你如何修改工作流程以使用 _Github Models_ 的方法。
-
-```yaml
-permissions:
-  pull-requests: write
-  models: read        # 必要的权限
-
-jobs:
-  setup-deepseek-review:
-    timeout-minutes: 30
-    runs-on: ubuntu-latest
-    name: Code Review
-    steps:
-      - name: DeepSeek Code Review
-        uses: hustcer/deepseek-review@v1
-        with:
-          chat-token: ${{ secrets.GITHUB_TOKEN }}      # 以前是CHAT_TOKEN
-          model: 'openai/gpt-5'
-          base-url: 'https://models.github.ai/inference'       # Github Models的API端点
-```
 
 ## 输入参数
 
@@ -195,7 +175,7 @@ jobs:
 | max-length           | Int    | 可选，待审查内容的最大 Unicode 长度, 默认 `0` 表示没有限制，超过非零值则跳过审查                                  |
 | sys-prompt           | String | 可选，系统提示词对应入参中的 `$sys_prompt`, 默认值见后文注释                                                      |
 | user-prompt          | String | 可选，用户提示词对应入参中的 `$user_prompt`, 默认值见后文注释                                                     |
-| temperature          | Number | 可选，采样温度，介于 `0` 和 `2` 之间；未设置时不传该参数，使用服务端默认值                                                                |
+| temperature          | Number | 可选，采样温度，介于 `0` 和 `2` 之间；未设置时不传该参数，使用服务端默认值                                        |
 | include-patterns     | String | 可选，代码审查中要包含的以逗号分隔的文件模式，无默认值                                                            |
 | exclude-patterns     | String | 可选，代码审查中要排除的以逗号分隔的文件模式，默认值为 `pnpm-lock.yaml,package-lock.json,*.lock`                  |
 | github-token         | String | 可选，用于访问 API 进行 PR 管理的 GitHub Token，默认为 `${{ github.token }}`                                      |
