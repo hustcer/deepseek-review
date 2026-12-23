@@ -38,9 +38,19 @@
 
 ## 通过 GitHub Action 进行代码审查
 
+下方的工作流示例均使用 `pull_request_target` 事件。
+
+自 2026 年 12 月 2 日起，GitHub 默认阻止公开仓库通过 `pull_request_target` 触发工作流。这个事件使用目标仓库的凭据和密钥运行，因此可以审查来自 fork 的 PR 并发布审查评论。请将此工作流用于代码审查，避免检出或执行 PR 分支中的代码。 [GitHub 公告](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/) · [GitHub 安全指南](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
+
+公开仓库的管理员可按以下步骤为此工作流放行。
+
+1. 打开仓库的 **Settings → Actions → Policies**，新建一条 Actions 策略，将执行状态设为 **Active**。
+2. 在工作流匹配范围中，仅包含 `.github/workflows/cr.yml`。如果使用了其他文件名，请填写实际路径。
+3. 在 **Restrict events** 中允许 `pull_request_target`，然后保存策略。如果工作流还配置了通过 PR 评论提及触发审查，请一并在事件白名单中允许 `issue_comment`，以确保工作流能继续响应 `issue_comment: created`。 [GitHub 工作流执行策略配置指南](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)
+
 ### 创建 PR 时自动触发代码审查
 
-创建一个 GitHub workflow 内容如下：
+将下方示例保存为 `.github/workflows/cr.yml`：
 
 ```yaml
 name: Code Review

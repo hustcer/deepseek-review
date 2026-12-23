@@ -40,9 +40,19 @@
 
 ## Code Review with GitHub Action
 
+The workflow examples below all use `pull_request_target`.
+
+Since December 2, 2026, GitHub has blocked `pull_request_target` by default in public repositories. This event runs with the base repository's credentials and secrets, which let the workflow review PRs from forks and post review comments. Keep this workflow focused on code review and avoid checking out or running code from PR branches. [GitHub announcement](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/) · [GitHub security guide](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
+
+In a public repository, a repository administrator can follow these steps to allow the event for this workflow.
+
+1. Open **Settings → Actions → Policies** and create an Actions policy with enforcement set to **Active**.
+2. In the workflow targeting settings, include only `.github/workflows/cr.yml`. If you saved the workflow under a different name, use that path.
+3. Under **Restrict events**, allow `pull_request_target`, then save the policy. If your workflow also uses PR comment mentions, allow `issue_comment` in the event allowlist as well to keep the `issue_comment: created` trigger working. [GitHub's workflow execution policy setup guide](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)
+
 ### Initiate Code Review When a PR is Created
 
-Add a GitHub workflow with the following contents:
+Save the workflow below as `.github/workflows/cr.yml`:
 
 ```yaml
 name: Code Review
